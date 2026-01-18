@@ -1,0 +1,35 @@
+version: '3.8'
+services:
+  ubuntu:
+    image: ghcr.io/wolf2627/kraybin-ubuntu:main
+    container_name: kraybin-dev
+    env_file:
+      - .env
+    volumes:
+      #VOLUMES_PLACEHOLDER#
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    networks:
+      - kraybin-net
+
+  mysql:
+    image: mysql:8.0
+    profiles: [mysql]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+    volumes:
+      - ./mysql_data:/var/lib/mysql
+    networks:
+      - kraybin-net
+
+  redis:
+    image: redis:alpine
+    profiles: [redis]
+    networks:
+      - kraybin-net
+
+networks:
+  kraybin-net:
+    driver: bridge
